@@ -1,0 +1,246 @@
+<Window x:Class="StardewModManager.Views.SettingsWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+        xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+        xmlns:converters="clr-namespace:StardewModManager.Converters"
+        mc:Ignorable="d"
+        Title="Settings"
+        Width="520" Height="440"
+        ResizeMode="NoResize"
+        WindowStartupLocation="CenterOwner"
+        Background="{StaticResource ParchmentBrush}">
+
+    <Window.Resources>
+        <converters:BoolToVisibilityConverter x:Key="BoolToVis" />
+        <converters:NullToVisibilityConverter x:Key="NullToVis" />
+    </Window.Resources>
+
+    <Grid>
+        <Grid.RowDefinitions>
+            <RowDefinition Height="Auto" />
+            <RowDefinition Height="Auto" />
+            <RowDefinition Height="*" />
+        </Grid.RowDefinitions>
+
+        <!-- ═══════════════════════════════════════════════════
+             TAB BAR
+             ═══════════════════════════════════════════════════ -->
+        <Border Grid.Row="0" Background="{StaticResource ParchmentHeaderBrush}" Padding="0,12">
+            <StackPanel Orientation="Horizontal" HorizontalAlignment="Center">
+                <RadioButton x:Name="TabGeneral" Content="General" GroupName="SettingsTab"
+                             IsChecked="True" Click="Tab_General"
+                             FontFamily="{StaticResource StardewFont}" FontSize="18"
+                             Foreground="{StaticResource TextDarkBrush}" Margin="24,0" />
+                <RadioButton x:Name="TabNexus" Content="Nexus" GroupName="SettingsTab"
+                             Click="Tab_Nexus"
+                             FontFamily="{StaticResource StardewFont}" FontSize="18"
+                             Foreground="{StaticResource TextMutedBrush}" Margin="24,0" />
+                <RadioButton x:Name="TabAbout" Content="About" GroupName="SettingsTab"
+                             Click="Tab_About"
+                             FontFamily="{StaticResource StardewFont}" FontSize="18"
+                             Foreground="{StaticResource TextMutedBrush}" Margin="24,0" />
+            </StackPanel>
+        </Border>
+
+        <Rectangle Grid.Row="1" Height="1" Fill="{StaticResource DividerBrush}" />
+
+        <!-- ═══════════════════════════════════════════════════
+             TAB CONTENT
+             ═══════════════════════════════════════════════════ -->
+        <Grid Grid.Row="2">
+
+            <!-- ─── GENERAL TAB ─── -->
+            <StackPanel x:Name="GeneralPanel" Margin="24,16">
+                <!-- Theme picker -->
+                <DockPanel Margin="0,0,0,16">
+                    <TextBlock DockPanel.Dock="Left" Text="Theme"
+                               FontFamily="{StaticResource StardewFont}" FontSize="16"
+                               Foreground="{StaticResource TextDarkBrush}"
+                               Width="160" VerticalAlignment="Center" />
+                    <Border Background="Transparent"
+                            BorderBrush="{StaticResource DividerBrush}" BorderThickness="1"
+                            CornerRadius="4">
+                        <StackPanel Orientation="Horizontal">
+                            <RadioButton x:Name="ThemeStardew" Content="Stardew" GroupName="Theme"
+                                         IsChecked="True" Click="Theme_Stardew"
+                                         FontFamily="{StaticResource StardewFont}" FontSize="16"
+                                         Foreground="{StaticResource TextDarkBrush}" Margin="16,4" />
+                            <RadioButton x:Name="ThemePink" Content="Pink" GroupName="Theme"
+                                         Click="Theme_Pink"
+                                         FontFamily="{StaticResource StardewFont}" FontSize="16"
+                                         Foreground="{StaticResource TextMutedBrush}" Margin="16,4" />
+                        </StackPanel>
+                    </Border>
+                </DockPanel>
+
+                <!-- Game path card -->
+                <Border Background="{StaticResource ParchmentAltBrush}"
+                        BorderBrush="{StaticResource DividerBrush}" BorderThickness="1"
+                        CornerRadius="6" Margin="0,0,0,12">
+                    <StackPanel>
+                        <DockPanel Margin="14">
+                            <TextBlock DockPanel.Dock="Left" Text="Stardew Valley Location"
+                                       FontFamily="{StaticResource StardewFont}" FontSize="16"
+                                       Foreground="{StaticResource TextDarkBrush}"
+                                       Width="160" VerticalAlignment="Center" />
+                            <Button DockPanel.Dock="Right" Style="{StaticResource StardewGoldButton}"
+                                    Padding="14,4" Click="BrowseGamePath_Click"
+                                    HorizontalAlignment="Right">
+                                <TextBlock Text="Browse..." FontFamily="{StaticResource StardewFont}" FontSize="14" />
+                            </Button>
+                            <TextBlock x:Name="GamePathText" Text="{Binding Settings.GamePath}"
+                                       FontFamily="{StaticResource StardewFont}" FontSize="14"
+                                       Foreground="{StaticResource TextMutedBrush}"
+                                       TextTrimming="CharacterEllipsis" VerticalAlignment="Center" />
+                        </DockPanel>
+
+                        <Rectangle Height="1" Fill="{StaticResource DividerBrush}" />
+
+                        <!-- Status indicators -->
+                        <StackPanel Orientation="Horizontal" Margin="14,12">
+                            <StackPanel Orientation="Horizontal" Margin="0,0,24,0">
+                                <Ellipse x:Name="GameFoundDot" Width="8" Height="8" Margin="0,0,6,0" />
+                                <TextBlock x:Name="GameFoundText" FontFamily="{StaticResource StardewFont}" FontSize="14" />
+                            </StackPanel>
+                            <StackPanel Orientation="Horizontal">
+                                <Ellipse x:Name="SmapiDot" Width="8" Height="8" Margin="0,0,6,0" />
+                                <TextBlock x:Name="SmapiText" FontFamily="{StaticResource StardewFont}" FontSize="14" />
+                            </StackPanel>
+                        </StackPanel>
+                    </StackPanel>
+                </Border>
+
+                <!-- Auto-Detect button -->
+                <Button Style="{StaticResource StardewGoldButton}" Click="AutoDetect_Click"
+                        HorizontalAlignment="Left">
+                    <TextBlock Text="Auto-Detect" FontFamily="{StaticResource StardewFont}" FontSize="16" />
+                </Button>
+
+                <TextBlock Text="Changes to game path take effect after reloading the mod list."
+                           FontFamily="{StaticResource StardewFont}" FontSize="13"
+                           Foreground="{StaticResource TextMutedBrush}" Margin="0,12,0,0" />
+            </StackPanel>
+
+            <!-- ─── NEXUS TAB ─── -->
+            <StackPanel x:Name="NexusPanel" Margin="24,16" Visibility="Collapsed">
+                <Border Background="{StaticResource ParchmentAltBrush}"
+                        BorderBrush="{StaticResource DividerBrush}" BorderThickness="1"
+                        CornerRadius="6">
+                    <StackPanel>
+                        <!-- Connected state -->
+                        <StackPanel x:Name="NexusConnectedPanel" Visibility="Collapsed">
+                            <StackPanel Orientation="Horizontal" Margin="14">
+                                <Ellipse Width="8" Height="8" Fill="{StaticResource StardewGreenBrush}" Margin="0,0,8,0"
+                                         VerticalAlignment="Center" />
+                                <TextBlock Text="Connected" FontFamily="{StaticResource StardewFont}" FontSize="16"
+                                           Foreground="{StaticResource StardewGreenBrush}" Margin="0,0,8,0" />
+                                <TextBlock x:Name="NexusUsername" FontFamily="{StaticResource StardewFont}" FontSize="14"
+                                           Foreground="{StaticResource TextMutedBrush}" VerticalAlignment="Center" />
+                                <Border x:Name="PremiumBadge" CornerRadius="8" Padding="8,2" Margin="8,0,0,0"
+                                        Visibility="Collapsed" VerticalAlignment="Center">
+                                    <Border.Background>
+                                        <SolidColorBrush Color="{StaticResource StardewOrangeColor}" Opacity="0.2" />
+                                    </Border.Background>
+                                    <TextBlock Text="Premium" FontFamily="{StaticResource StardewFont}" FontSize="12"
+                                               Foreground="{StaticResource StardewOrangeBrush}" />
+                                </Border>
+                            </StackPanel>
+
+                            <Rectangle Height="1" Fill="{StaticResource DividerBrush}" />
+
+                            <StackPanel Margin="14">
+                                <Button Click="DisconnectNexus_Click" Cursor="Hand" Padding="14,4"
+                                        Background="Transparent"
+                                        BorderBrush="{StaticResource StardewRedBrush}" BorderThickness="1">
+                                    <TextBlock Text="Disconnect" FontFamily="{StaticResource StardewFont}" FontSize="14"
+                                               Foreground="{StaticResource StardewRedBrush}" />
+                                </Button>
+                            </StackPanel>
+                        </StackPanel>
+
+                        <!-- Not connected state -->
+                        <StackPanel x:Name="NexusSetupPanel" Margin="14">
+                            <TextBlock Text="Nexus Mods API Key"
+                                       FontFamily="{StaticResource StardewFont}" FontSize="16"
+                                       Foreground="{StaticResource TextDarkBrush}" Margin="0,0,0,8" />
+                            <PasswordBox x:Name="SettingsApiKeyInput" FontSize="14" Padding="8,6"
+                                         Margin="0,0,0,12" />
+
+                            <StackPanel Orientation="Horizontal">
+                                <Button Style="{StaticResource StardewGoldButton}" Padding="14,4"
+                                        Click="ValidateKey_Click" Margin="0,0,12,0">
+                                    <TextBlock Text="Validate &amp; Save" FontFamily="{StaticResource StardewFont}" FontSize="14" />
+                                </Button>
+                                <Button Style="{StaticResource StardewLinkButton}" Click="GetKey_Click">
+                                    <TextBlock Text="Get API Key" FontFamily="{StaticResource StardewFont}" FontSize="14" />
+                                </Button>
+                                <ProgressBar x:Name="ValidatingSpinner" IsIndeterminate="True" Width="20" Height="20" Visibility="Collapsed" Margin="8,0,0,0" />
+                            </StackPanel>
+                        </StackPanel>
+                    </StackPanel>
+                </Border>
+            </StackPanel>
+
+            <!-- ─── ABOUT TAB ─── -->
+            <StackPanel x:Name="AboutPanel" Margin="24,16" Visibility="Collapsed">
+                <!-- App info card -->
+                <Border Background="{StaticResource ParchmentAltBrush}"
+                        BorderBrush="{StaticResource DividerBrush}" BorderThickness="1"
+                        CornerRadius="6" Margin="0,0,0,16">
+                    <StackPanel>
+                        <DockPanel Margin="14">
+                            <TextBlock DockPanel.Dock="Left" Text="App"
+                                       FontFamily="{StaticResource StardewFont}" FontSize="16"
+                                       Foreground="{StaticResource TextMutedBrush}" Width="80" />
+                            <TextBlock Text="Stardew Mod Manager"
+                                       FontFamily="{StaticResource StardewFont}" FontSize="16"
+                                       Foreground="{StaticResource TextDarkBrush}" />
+                        </DockPanel>
+
+                        <Rectangle Height="1" Fill="{StaticResource DividerBrush}" />
+
+                        <DockPanel Margin="14">
+                            <TextBlock DockPanel.Dock="Left" Text="Version"
+                                       FontFamily="{StaticResource StardewFont}" FontSize="16"
+                                       Foreground="{StaticResource TextMutedBrush}" Width="80" />
+                            <TextBlock x:Name="VersionText" Text="1.0.0"
+                                       FontFamily="{StaticResource StardewFont}" FontSize="16"
+                                       Foreground="{StaticResource TextDarkBrush}" />
+                        </DockPanel>
+                    </StackPanel>
+                </Border>
+
+                <!-- Check for updates -->
+                <StackPanel Orientation="Horizontal" Margin="0,0,0,12">
+                    <Button Style="{StaticResource StardewGoldButton}" Click="CheckForUpdates_Click">
+                        <StackPanel Orientation="Horizontal">
+                            <TextBlock Text="&#x21BB;" FontSize="12" Margin="0,0,6,0" />
+                            <TextBlock Text="Check for Updates" FontFamily="{StaticResource StardewFont}" FontSize="16" />
+                        </StackPanel>
+                    </Button>
+                    <TextBlock x:Name="UpdateCheckResult" FontFamily="{StaticResource StardewFont}" FontSize="14"
+                               VerticalAlignment="Center" Margin="12,0,0,0" />
+                </StackPanel>
+
+                <!-- Update available panel -->
+                <StackPanel x:Name="UpdateAvailablePanel" Visibility="Collapsed">
+                    <StackPanel Orientation="Horizontal" Margin="0,0,0,8">
+                        <Button Click="PerformUpdate_Click" Padding="16,8" Cursor="Hand"
+                                Background="{StaticResource StardewOrangeBrush}" BorderThickness="0">
+                            <StackPanel Orientation="Horizontal">
+                                <TextBlock Text="&#x2B07;" FontSize="12" Foreground="White" Margin="0,0,6,0" />
+                                <TextBlock x:Name="UpdateVersionText" FontFamily="{StaticResource StardewFont}" FontSize="16"
+                                           Foreground="White" />
+                            </StackPanel>
+                        </Button>
+                        <Button Style="{StaticResource StardewLinkButton}" Click="ViewReleaseNotes_Click"
+                                Margin="12,0,0,0">
+                            <TextBlock Text="View Release Notes" FontFamily="{StaticResource StardewFont}" FontSize="14" />
+                        </Button>
+                    </StackPanel>
+                </StackPanel>
+            </StackPanel>
+        </Grid>
+    </Grid>
+</Window>

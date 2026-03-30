@@ -1,0 +1,238 @@
+<Window x:Class="StardewModManager.Views.MainWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+        xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+        xmlns:local="clr-namespace:StardewModManager.Views"
+        xmlns:vm="clr-namespace:StardewModManager.ViewModels"
+        xmlns:converters="clr-namespace:StardewModManager.Converters"
+        mc:Ignorable="d"
+        Title="Stardew Mod Manager"
+        Width="1100" Height="720"
+        MinWidth="800" MinHeight="500"
+        WindowStartupLocation="CenterScreen"
+        Background="{StaticResource ParchmentBrush}">
+
+    <!-- Custom chrome: no native title bar -->
+    <WindowChrome.WindowChrome>
+        <WindowChrome CaptionHeight="32"
+                      GlassFrameThickness="0"
+                      ResizeBorderThickness="6"
+                      CornerRadius="0" />
+    </WindowChrome.WindowChrome>
+
+    <Window.Resources>
+        <converters:BoolToVisibilityConverter x:Key="BoolToVis" />
+        <converters:NullToVisibilityConverter x:Key="NullToVis" />
+        <converters:StringToVisibilityConverter x:Key="StringToVis" />
+        <converters:BoolToOpacityConverter x:Key="BoolToOpacity" />
+    </Window.Resources>
+
+    <Grid>
+        <Grid.ColumnDefinitions>
+            <ColumnDefinition Width="220" />
+            <ColumnDefinition Width="*" />
+        </Grid.ColumnDefinitions>
+
+        <!-- ═══════════════════════════════════════════════════════
+             LEFT SIDEBAR
+             ═══════════════════════════════════════════════════════ -->
+        <Grid Grid.Column="0" Background="{StaticResource SidebarGradientBrush}">
+            <Grid.RowDefinitions>
+                <RowDefinition Height="Auto" />
+                <RowDefinition Height="*" />
+                <RowDefinition Height="Auto" />
+            </Grid.RowDefinitions>
+
+            <!-- Title bar drag area -->
+            <Border Grid.Row="0" Height="36" Background="Transparent"
+                    WindowChrome.IsHitTestVisibleInChrome="False" />
+
+            <!-- Sidebar items -->
+            <StackPanel Grid.Row="1" Margin="0,4,0,0">
+                <!-- Modpacks -->
+                <Button Style="{StaticResource SidebarItemButton}"
+                        x:Name="BtnModpacks"
+                        Click="Sidebar_Modpacks_Click">
+                    <Grid>
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="Auto" />
+                            <ColumnDefinition Width="*" />
+                            <ColumnDefinition Width="Auto" />
+                        </Grid.ColumnDefinitions>
+                        <TextBlock Grid.Column="0" Text="&#x1F4DC;" FontSize="16" VerticalAlignment="Center" Margin="0,0,10,0" />
+                        <TextBlock Grid.Column="1" Text="Modpacks" VerticalAlignment="Center"
+                                   FontFamily="{StaticResource StardewFont}" FontSize="17" />
+                        <Border Grid.Column="2" Style="{StaticResource CountBadge}">
+                            <TextBlock Text="{Binding Modpacks.Count}" FontSize="11" FontWeight="Medium"
+                                       Foreground="{StaticResource AccentGoldBrush}" Opacity="0.7" />
+                        </Border>
+                    </Grid>
+                </Button>
+
+                <!-- Mods -->
+                <Button Style="{StaticResource SidebarItemButton}"
+                        x:Name="BtnMods"
+                        Click="Sidebar_Mods_Click">
+                    <Grid>
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="Auto" />
+                            <ColumnDefinition Width="*" />
+                            <ColumnDefinition Width="Auto" />
+                        </Grid.ColumnDefinitions>
+                        <TextBlock Grid.Column="0" Text="&#x1F9F0;" FontSize="16" VerticalAlignment="Center" Margin="0,0,10,0" />
+                        <TextBlock Grid.Column="1" Text="Mods" VerticalAlignment="Center"
+                                   FontFamily="{StaticResource StardewFont}" FontSize="17" />
+                        <Border Grid.Column="2" Style="{StaticResource CountBadge}">
+                            <TextBlock Text="{Binding UserModCount}" FontSize="11" FontWeight="Medium"
+                                       Foreground="{StaticResource AccentGoldBrush}" Opacity="0.7" />
+                        </Border>
+                    </Grid>
+                </Button>
+
+                <!-- Browse Nexus -->
+                <Button Style="{StaticResource SidebarItemButton}"
+                        x:Name="BtnNexus"
+                        Click="Sidebar_Nexus_Click">
+                    <Grid>
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="Auto" />
+                            <ColumnDefinition Width="*" />
+                        </Grid.ColumnDefinitions>
+                        <TextBlock Grid.Column="0" Text="&#x1F310;" FontSize="16" VerticalAlignment="Center" Margin="0,0,10,0" />
+                        <TextBlock Grid.Column="1" Text="Browse Nexus" VerticalAlignment="Center"
+                                   FontFamily="{StaticResource StardewFont}" FontSize="17" />
+                    </Grid>
+                </Button>
+            </StackPanel>
+
+            <!-- Sidebar bottom: Settings + SMAPI status -->
+            <StackPanel Grid.Row="2" Margin="16,0,16,10">
+                <!-- Divider -->
+                <Rectangle Height="2" Fill="{StaticResource FrameBorderBrush}" Margin="0,0,0,8" />
+
+                <!-- Update available banner -->
+                <Button Visibility="{Binding HasAvailableUpdate, Converter={StaticResource BoolToVis}}"
+                        Style="{StaticResource StardewLinkButton}"
+                        Click="UpdateAvailable_Click"
+                        Margin="0,0,0,4">
+                    <StackPanel Orientation="Horizontal">
+                        <TextBlock Text="&#x2B06;" FontSize="12" Foreground="{StaticResource StardewOrangeBrush}" Margin="0,0,6,0" />
+                        <TextBlock FontFamily="{StaticResource StardewFont}" FontSize="13"
+                                   Foreground="{StaticResource StardewOrangeBrush}">
+                            <Run Text="v" /><Run Text="{Binding AvailableUpdate.Version, Mode=OneWay}" /><Run Text=" Available" />
+                        </TextBlock>
+                    </StackPanel>
+                </Button>
+
+                <!-- Settings button -->
+                <Button Style="{StaticResource SidebarItemButton}"
+                        Click="Settings_Click"
+                        Padding="0,4" Margin="0">
+                    <StackPanel Orientation="Horizontal">
+                        <TextBlock Text="&#x2699;" FontSize="14" Foreground="{StaticResource AccentGoldBrush}" Opacity="0.8"
+                                   VerticalAlignment="Center" Margin="0,0,8,0" />
+                        <TextBlock Text="Settings" FontFamily="{StaticResource StardewFont}" FontSize="15"
+                                   Foreground="{StaticResource AccentGoldBrush}" Opacity="0.8" />
+                    </StackPanel>
+                </Button>
+
+                <!-- SMAPI status -->
+                <StackPanel Orientation="Horizontal" Margin="0,4,0,0">
+                    <Ellipse Width="7" Height="7" Margin="0,0,6,0">
+                        <Ellipse.Style>
+                            <Style TargetType="Ellipse">
+                                <Setter Property="Fill" Value="{StaticResource StardewRedBrush}" />
+                                <Style.Triggers>
+                                    <DataTrigger Binding="{Binding Settings.IsSMAPIInstalled}" Value="True">
+                                        <Setter Property="Fill" Value="{StaticResource StardewGreenBrush}" />
+                                    </DataTrigger>
+                                </Style.Triggers>
+                            </Style>
+                        </Ellipse.Style>
+                    </Ellipse>
+                    <TextBlock FontSize="11" Foreground="{StaticResource AccentGoldBrush}" Opacity="0.5">
+                        <TextBlock.Style>
+                            <Style TargetType="TextBlock">
+                                <Setter Property="Text" Value="SMAPI Not Found" />
+                                <Style.Triggers>
+                                    <DataTrigger Binding="{Binding Settings.IsSMAPIInstalled}" Value="True">
+                                        <Setter Property="Text" Value="SMAPI Ready" />
+                                    </DataTrigger>
+                                </Style.Triggers>
+                            </Style>
+                        </TextBlock.Style>
+                    </TextBlock>
+                </StackPanel>
+            </StackPanel>
+
+            <!-- Right edge border (3px line) -->
+            <Rectangle Grid.RowSpan="3" Width="3" HorizontalAlignment="Right"
+                       Fill="{StaticResource FrameBorderBrush}" />
+        </Grid>
+
+        <!-- ═══════════════════════════════════════════════════════
+             RIGHT CONTENT AREA
+             ═══════════════════════════════════════════════════════ -->
+        <Grid Grid.Column="1">
+            <Grid.RowDefinitions>
+                <RowDefinition Height="Auto" />
+                <RowDefinition Height="*" />
+            </Grid.RowDefinitions>
+
+            <!-- Custom title bar area (drag region) -->
+            <Border Grid.Row="0" Height="32" Background="{StaticResource ParchmentHeaderBrush}"
+                    WindowChrome.IsHitTestVisibleInChrome="False">
+                <Grid>
+                    <TextBlock Text="Stardew Mod Manager"
+                               FontFamily="{StaticResource StardewFont}" FontSize="14"
+                               Foreground="{StaticResource TextMutedBrush}"
+                               VerticalAlignment="Center" HorizontalAlignment="Center" />
+
+                    <!-- Window buttons -->
+                    <StackPanel Orientation="Horizontal" HorizontalAlignment="Right"
+                                WindowChrome.IsHitTestVisibleInChrome="True">
+                        <Button Content="&#x2500;" Click="Minimize_Click" Width="46" Height="32"
+                                BorderThickness="0" Background="Transparent"
+                                Foreground="{StaticResource TextMutedBrush}" FontSize="10" />
+                        <Button Content="&#x25A1;" Click="Maximize_Click" Width="46" Height="32"
+                                BorderThickness="0" Background="Transparent"
+                                Foreground="{StaticResource TextMutedBrush}" FontSize="12" />
+                        <Button Content="&#x2715;" Click="Close_Click" Width="46" Height="32"
+                                BorderThickness="0" Background="Transparent"
+                                Foreground="{StaticResource TextMutedBrush}" FontSize="12" />
+                    </StackPanel>
+                </Grid>
+            </Border>
+
+            <!-- Content switcher -->
+            <Grid Grid.Row="1">
+                <!-- Modpacks View -->
+                <local:ModpacksView x:Name="ModpacksContent"
+                                    Visibility="{Binding IsModpacksSelected, Converter={StaticResource BoolToVis}}" />
+
+                <!-- Mods View -->
+                <local:ModsView x:Name="ModsContent"
+                                Visibility="{Binding IsModsSelected, Converter={StaticResource BoolToVis}}" />
+
+                <!-- Nexus Browse View -->
+                <local:NexusBrowseView x:Name="NexusContent"
+                                       Visibility="{Binding IsNexusSelected, Converter={StaticResource BoolToVis}}" />
+            </Grid>
+        </Grid>
+
+        <!-- Error bar overlay (bottom) -->
+        <Border Grid.ColumnSpan="2" VerticalAlignment="Bottom"
+                Background="#E8C0392B" Padding="12,8"
+                Visibility="{Binding HasError, Converter={StaticResource BoolToVis}}">
+            <Grid>
+                <TextBlock Text="{Binding ErrorMessage}" Foreground="White" FontSize="12"
+                           VerticalAlignment="Center" />
+                <Button Content="&#x2715;" HorizontalAlignment="Right"
+                        Background="Transparent" BorderThickness="0"
+                        Foreground="White" FontSize="14" Cursor="Hand"
+                        Command="{Binding ClearErrorCommand}" />
+            </Grid>
+        </Border>
+    </Grid>
+</Window>
