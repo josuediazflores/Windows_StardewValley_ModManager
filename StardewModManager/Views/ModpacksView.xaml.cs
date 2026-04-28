@@ -4,6 +4,8 @@ using System.Windows.Input;
 using Microsoft.Win32;
 using StardewModManager.Models;
 using StardewModManager.ViewModels;
+using UserControl = System.Windows.Controls.UserControl;
+using TextBox = System.Windows.Controls.TextBox;
 
 namespace StardewModManager.Views;
 

@@ -4,6 +4,8 @@ using System.Windows.Controls;
 using Microsoft.Win32;
 using StardewModManager.Models;
 using StardewModManager.ViewModels;
+using UserControl = System.Windows.Controls.UserControl;
+using DragEventArgs = System.Windows.DragEventArgs;
 
 namespace StardewModManager.Views;
 

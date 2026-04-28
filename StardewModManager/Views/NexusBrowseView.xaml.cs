@@ -5,6 +5,8 @@ using System.Windows.Input;
 using System.Windows.Media.Imaging;
 using StardewModManager.Models;
 using StardewModManager.ViewModels;
+using UserControl = System.Windows.Controls.UserControl;
+using KeyEventArgs = System.Windows.Input.KeyEventArgs;
 
 namespace StardewModManager.Views;
 
